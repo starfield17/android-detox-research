@@ -36,3 +36,7 @@
 - [三星应用程序保护说明](https://support-cacyber.samsung.com/cacyber/popup/iframe/pop_troubleshooting_fr.jsp?idx=903542&lang=ca)
 - [Android VPN 官方文档](https://developer.android.com/develop/connectivity/vpn)
 - [红魔海外固件清理对照](https://www.reddit.com/r/RedMagic/comments/1n6itot/debloat/)
+- [Motorola 官方 Bootloader 解锁门户](https://en-us.support.motorola.com/app/standalone/bootloader/unlock-your-device-a)
+- [lolinet Motorola 官方固件镜像（roadstr / RETAIL）](https://mirrors.lolinet.com/firmware/lenomola/2025/roadstr/official/RETAIL/)
+- [lolinet Motorola 官方固件镜像（roadstr_retcn / RETCN）](https://mirrors.lolinet.com/firmware/lenomola/2025/roadstr_retcn/official/RETCN/)
+- [lolinet Motorola 官方固件镜像（portov / RETAIL）](https://mirrors.lolinet.com/firmware/lenomola/2025/portov/official/RETAIL/)

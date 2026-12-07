@@ -1,6 +1,6 @@
-# 两台实机：记录、复查与恢复
+# 实机记录：减毒、跨刷海外固件与恢复
 
-本文分别标明历史 session 记录、2026-11-17 首轮 ADB 检查结果，以及 **2026-11-20 第二轮全量排查与批量减毒实操结果**。两台设备采用物理隔离分工：**moto g100 国行（无 SIM 卡）**作为海外核心与高敏资产主力机；**realme Neo7** 专门运行国内日常软件。操作方法和验收原则见[指南](guide.md)，跨设备组件见[组件](components.md)，来源见[来源](sources.md)，项目概览见[首页](../README.md)。
+本文按时间轴分别标明历史 session 记录、2026-11-17 首轮 ADB 检查结果、**2026-11-20 第二轮原厂全量排查与批量减毒实操结果**，以及 **2026-12-01 / 2026-12-02 两台国行 Moto 跨区刷入海外官方 `RETAIL` 固件的实机实录**。当前物理隔离分工为：**moto X70 Air（海外 `RETAIL` Android 17，无卡）**承担海外核心与高敏资产主力机；**moto g100 (2025)（海外 `RETAIL` Android 16）**转型为干净海外专用机；**realme Neo7（国行 ColorOS 17）**专门运行国内日常软件。操作方法和验收原则见[指南](guide.md)，跨设备组件见[组件](components.md)，来源见[来源](sources.md)，项目概览见[首页](../README.md)。
 
 ## realme Neo7
 
@@ -90,9 +90,9 @@
    - 对 `com.coloros.phonemanager`、`com.coloros.securityguard`、`com.oplus.safecenter`、`com.oplus.appdetail`、`com.ted.number`、`com.oplus.blacklistapp`、`com.oplus.romupdate`、`com.oplus.cota`、`com.heytap.htms`、`com.heytap.mcs`、`com.heytap.openid` 执行 `cmd appops set --user 0 <pkg> <OP> ignore`：全部 11 个包的 `RUN_IN_BACKGROUND` 与 `RUN_ANY_IN_BACKGROUND` 均确认为 `ignore`；声明了使用情况统计权限的 `phonemanager`、`safecenter`、`mcs` 的 `GET_USAGE_STATS` 亦确认为 `ignore`（Neo7 合计共 **20 个包**完成 AppOps 剥权）。
    - 回归验证：系统设置首页正常拉起；崩溃缓冲无新增异常。
 
-## moto g100 国行
+## moto g100 (2025) 国行 → 海外官方 `RETAIL` Android 16
 
-XT2533-4 / portov，Android 16、MYUI 8、W1VT36H.1-51-8；本轮与历史记录固件相同，安全补丁 2026-04-01。本轮无 SIM。
+硬件型号 `XT2533-4` / 代号 `portov`（高通骁龙 7s Gen 2 `sm7435`，海外孪生款为 Moto G67 Power 5G / G36 5G；**注意与 2021 款骁龙 870 代号 `nio` 的老 moto g100 完全无关**）。2026-11-17 与 11-20 阶段运行国行 Android 16、MYUI 8、`W1VT36H.1-51-8`（安全补丁 2026-04-01，无 SIM）；2026-12-02 完成高敏数据迁出后已跨区刷入海外官方 `RETAIL` Android 16。以下保留国行阶段完整记录，供仍留守 MYUI 8 的同机型参考。
 
 | 组件 | 用户提供的历史 session | 本轮 ADB 检查（含重启后） |
 |---|---|---|
@@ -150,6 +150,48 @@ Xlog 原为 persistent，主进程及 usage 子进程运行；停用后子进程
    - 对 `com.motorola.ccc.devicemanagement`、`com.motorola.deviceguard`、`com.motorola.coresettingsext`、`com.motorola.msimsettings`、`com.motorola.bach.modemstats`、`com.motorola.wifi.motowifimetrics`、`com.motorola.cn.deskclock` 执行 `cmd appops set --user 0 <pkg> <OP> ignore`：全部 7 个包的 `RUN_IN_BACKGROUND` 与 `RUN_ANY_IN_BACKGROUND` 均确认为 `ignore`；声明了使用情况统计权限的 `ccc.devicemanagement`、`deviceguard`、`bach.modemstats` 的 `GET_USAGE_STATS` 均确认为 `ignore`。
    - **回归验证**：系统设置首页正常拉起并恢复前台，崩溃缓冲 **0 条新增 Java FATAL EXCEPTION**。
 
+### 2026-12-02 迁出后跨区刷入海外官方 `RETAIL` Android 16
+
+高敏资产全部迁至新机 `moto X70 Air` 并核验可用后，按以下顺序将本机从国行 MYUI 8 转为干净海外系统：
+
+- **清账号与解 FRP**：移除所有个人账号、关闭“查找我的设备”、取消锁屏密码并执行系统内置恢复出厂设置；重连后 `dumpsys account` 确认无个人账号，进入 Fastboot 核对 `product=portov`、`sku=XT2533-4`、`frp-state: no protection (0)`。
+- **官方解锁 Bootloader**：在开发者选项启用 OEM 解锁后，通过 Motorola 官方解锁门户获取解锁码执行 `fastboot oem unlock`（需在手机屏幕物理确认菜单及时按音量键 + 电源键确认，否则约 30 秒超时返回 `FAILED (remote: '')`），确认状态变为 `flashing_unlocked`。
+- **固件核验与跨刷结果**：
+  - 目标固件：`PORTOV_RETAIL_16_W1VTS36H.22-20-3-2-4_subsidy-DEFAULT_regulatory-DEFAULT_cid50_CFC.xml.zip`（Android 16，约 `5.12 GB`；镜像站国行 `portov_retcn` 仅存 Android 15，**严禁降刷 A15**，因此采取同代 A16 跨刷）。
+  - 完整性与基带校验：`unzip -t` 与 `flashfile.xml` 内 **38/38 项镜像 MD5/SHA-1 校验全部通过**；基带版本实测与原厂国行一致（`M7435_DE314_05.436.01.134R`）。
+  - 写入验收：Linux 宿主机按 `flashfile.xml` 生成 `set -e` 脚本（人工确认 **0 条 `oem lock`**），**49/49 步全部 `OKAY`**，重启正常进入 Hello UI 引导页；跨区后保持 BL 解锁，**严禁回锁**。
+
+## moto X70 Air（国行 `XT2601-1` → 海外官方 `RETAIL` Android 17）
+
+硬件型号国行 `XT2601-1` / 代号 `roadstr`（高通骁龙 7 Gen 4 `SM7750`，对应海外版 `motorola edge 70` `XT2601-2` / `XT2601-4`；切勿与 `X70 Air Pro` 混淆）。2026-12-01 在新机空机状态下直接走完“先刷海外官方系统、后迁高敏数据”闭环。
+
+### 2026-12-01 固件同源核验与跨刷实录
+
+- **出厂基线与固件镜像对比**：
+  - 拆箱跳过联网与 OTA，直接启用 OEM 解锁（本机开箱即可直接开启，未触发 7 天等待）并进入 Fastboot 存档 `getvar all`：`product=roadstr`、`sku=XT2601-1`、出厂国行系统 `RETCN` Android 16 `W1WR36.39-25-5`。
+  - **Unified Global/ROW 同源实测**：对 lolinet `2025/roadstr` 镜像做 HTTP `HEAD` 核验发现，`RETAIL` 17 与 `RETIN` 17（`ROADSTR_RETAIL_17_A171WRH.35-10`）的 `Content-Length`（`11,133,282,705 B`）与 `ETag` **完全一致**；`RETEU` 16 与 `RETAIL` 16（`W1WRS36.39-115-2`，`9,226,002,013 B`）亦完全一致。同机型国行 `RETCN` 16 底包高达 `15,697,295,141 B`（**15.70 GB**，注意其官方文件名不含 `_cid50`），比海外 Android 17 镜像胖出约 **4.56 GB**。
+- **解锁与 Linux `fastboot` 刷写验收**：
+  - 通过 Motorola 官方门户解锁 BL 后确认为 `flashing_unlocked`；因低温运输带载电压偏低，先关机回温并快充至 63% 再写入。
+  - 目标固件：`ROADSTR_RETAIL_17_A171WRH.35-10_subsidy-DEFAULT_regulatory-DEFAULT_cid50_CFC.xml.zip`；`unzip -t` 与清单内 **42 个镜像 MD5 + 3 个头部校验（共 45 项）全部通过**。
+  - Linux 按 `flashfile.xml` 解析生成逐行 `fastboot` 脚本（固定 `-s <SERIAL>`、兼容 `roadstr` / `roadstr_*`、人工复核 **0 条 `oem lock`**），执行 **54/54 步全部 `OKAY`**（含 28/28 块 `super.img_sparsechunk.*`、`erase userdata` 与 `oem fb_mode_clear`），保持 BL 解锁未回锁。
+- **首次开机与核心功能核验**：
+  - 开机向导先离线跳过 Wi-Fi/Google 登录进入桌面，确认系统识别为 **Android 17（SDK 37） / `motorola edge 70` / `A171WRH.35-10`**；经 ADB 侧载代理客户端导通网络后登录 Google 账号与 Play 商店。
+  - 基础硬件（屏幕、Wi-Fi、蓝牙、相机、指纹）、Play 商店下载、Gemini 与系统 Passkey 凭据服务均正常工作；预期限制为 BL 解锁导致 Google Wallet 线下 NFC 闪付不可用。
+
+### 海外 `RETAIL` Android 17（`A171WRH.35-10`）预装与推广组件实机审计
+
+开机后对常见海外 Moto 零售/运营商推广与 DMA 静默推装组件执行全量包状态扫描，结果如下：
+
+| 类别 | 实机检出包名 | 2026-12-01 默认状态 | 处理结论 |
+|---|---|---|---|
+| 国行 ZUI / 联想 / DM 套件 | `com.motorola.regservice`、`com.motorola.deviceshield.engine`、`com.zui.*`、`com.lenovo.*` | **均不存在** | 跨区刷写已从系统分区根除 |
+| Digital Turbine / AppCloud / MotoApps 推广安装器 | `com.aura.oobe.motorola`、`com.aura.oobe.vodafone`、`com.orange.aura.oobe`、`com.ironsource.appcloud.oobe.hutchison` | 全部 **`DISABLED`** | 出厂未激活，无需重复停用 |
+| 锁屏资讯 / 信息流 / 广告天气 | `com.glance.lockscreenM`、`com.inmobi.weather`、`com.taboola.mip`、`com.motorola.smartfeed` | 全部 **`DISABLED`** | 出厂未激活，无需重复停用 |
+| 第三方预装管理存根 | `com.amazon.appmanager`、`com.facebook.appmanager`、`com.facebook.services`、`com.facebook.system` | 全部 **`DISABLED`** | 出厂未激活，无需重复停用 |
+| 默认启用的第三方预装 | `com.facebook.katana`（及 Instagram） | `ENABLED` | 不需要可直接常规卸载 |
+
+> 注：批量从旧国行 Moto 迁移侧载 APK 时，应过滤掉旧机原厂 `com.motorola.*` 国行系统应用，避免与海外原生组件冲突；需要迁移 `/sdcard/Android/data/<pkg>` 的 Play 应用建议先从 Play 商店装好再推数据目录。
+
 ## 恢复
 
 验证器设置记录：本轮两机读取到的 global `verifier_verify_adb_installs` 均为 `0`，未作修改（该项仅控制 ADB 安装验证，独立于厂商安全组件扫描）。
@@ -186,3 +228,7 @@ adb shell pm enable --user 0 com.motorola.regservice
 ```
 
 恢复 Neo7 时使用当前系统中的版本，不会强制降回历史版本。用户级卸载可能已删除该用户的数据，重新安装不保证恢复数据。
+
+对于已跨区刷入海外官方 `RETAIL` 固件的 Moto 设备（`roadstr` / `portov`）：
+- **严禁在海外固件状态下执行 `fastboot oem lock` 回锁 Bootloader**。
+- 如确需退回国行官方固件，应使用不低于当前防回滚版本的官方 `RETCN` 完整线刷包（`flashfile.xml`），不可跨大版本盲目降刷（例如将 Android 16/17 设备强行降刷 Android 15 底包）。

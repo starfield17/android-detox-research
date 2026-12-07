@@ -151,22 +151,26 @@ adb shell pm disable-user --user 0 com.huawei.hiview
 
 不把 `com.samsung.android.kgclient`（Knox Guard/支付或设备限制相关）作为普通遥测包处理；其变更可能触发锁定。是否存在企业管理应另查 `dumpsys device_policy`、设置中的设备管理员/管理资料，不按包名认定。[数据库风险记录](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation/blob/31e3dea4546c9b05eb975474d30ea7c88fd0b930/resources/assets/uad_lists.json)
 
-### 摩托罗拉 / 联想：MYUI、ZUI
+### 摩托罗拉 / 联想：MYUI、ZUI 与海外官方 `RETAIL`（Hello UI）
 
-具体设备的证据见[实机记录](devices.md)。跨型号仅采用以下方向：
+具体设备的证据见[实机记录](devices.md)。国行 MYUI/ZUI 固件下跨型号仅采用以下方向：
 
 | 目标 | 可执行建议 | 适用边界与恢复 |
 |---|---|---|
-| 国行 `com.motorola.regservice` | 已存在、确认职责后先试停或用户级卸载 | XT2533-4 有用户实操与复查；其他型号试验；E/R |
-| 国行 `com.motorola.deviceshield.engine` | 优先于整个安全中心；单包 `disable-user` 后真实 UI 安装回归 | XT2533-4 的 1.0.0 有一次安装验证；E |
-| `com.zui.xlog` | 日志/应用用量，单包停用并检查 persistent | XT2533-4 有有限验证；E。ZUI 平板条目只能辅助包名核对，不证明 Moto 副作用相同 |
+| 国行 `com.motorola.regservice` | 已存在、确认职责后先试停或用户级卸载 | XT2533-4 国行 MYUI 8 有用户实操与复查；其他型号试验；E/R |
+| 国行 `com.motorola.deviceshield.engine` | 优先于整个安全中心；单包 `disable-user` 后真实 UI 安装回归 | XT2533-4 国行 1.0.0 有一次安装验证；E |
+| `com.zui.xlog` | 日志/应用用量，单包停用并检查 persistent | XT2533-4 国行有有限验证；E。ZUI 平板条目只能辅助包名核对，不证明 Moto 副作用相同 |
 | `com.zui.sdac`、`com.zui.deviceidservice` | 独立 UID `10142` / `10115`（均有 `INTERNET`）；激活/ZUI 推送与设备标识服务 | 先检查实际客户端（`smartplugins`、`smartservice`、`trip`）；可按独立 UID 封网或后置单包 `disable-user`；E |
 | `com.motorola.aiservices`、`com.motorola.appforecast`、`com.lenovo.lsf` | 独立 UID `10169` / `10186` / `10179`（均有 `INTERNET`）；`aiservices` 常驻语义位置与睡眠分析并调度 `.analytics.AnalyticsJob`，`appforecast` 持 `QUERY_ALL_PACKAGES` 与 `ACCESS_CHECKIN` | 可按独立 UID 封网或逐包 `disable-user`；E |
 | `com.motorola.motocare`、`com.motorola.help.extlog`、`com.motorola.android.nativedropboxagent` | **均无 `INTERNET` 权限**（本地诊断/日志采集层）；`motocare`（UID `10259`）通过 `.data.MotoCareProvider` 与 `ACCESS_CHECKIN` 将事件交给 Checkin 服务，`nativedropboxagent` 共享 `log` UID `1007` | 防火墙对无网包无效；若需停用本地采集，对 `motocare` / `extlog` 单包 `disable-user`；E |
 | `com.motorola.ccc.devicemanagement`、`com.motorola.deviceguard` | 分别拥有**独立 UID `10245` 与 `10279`**（均有 `INTERNET`）；前者含 `CheckinService` 与 `SystemServerBindService`，后者含 `IllegalAppProvider`、`PolicySyncService`、`SecurityScoreJobService` | **优先按独立 UID `10245` / `10279` 阻断联网**：既能切断 `CheckinService` 与安全策略云同步/推送，又保留系统服务绑定与 `PackageInstaller` 对 `IllegalAppProvider` 的本地查询；整包停用后置 |
 | `com.motorola.dciservice`、`com.motorola.bach.modemstats` | `dciservice`（UID `10292`，**无 `INTERNET`**）被 `com.android.phone` 绑定；`modemstats`（UID `10255`，有 `INTERNET`）含 `NRCheckinService` | `modemstats` 可按 UID `10255` 封网；包级停用需在插卡环境下回归电话与基带；E |
 
-公开清理脚本往往覆盖海外 Moto，不能把它们的成功/警告直接搬到中国版 MYUI 8。UAD 对 CCC 的一般化 MDM 描述也不足以证明这台机的实际远控行为。[数据库](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation/blob/31e3dea4546c9b05eb975474d30ea7c88fd0b930/resources/assets/uad_lists.json)
+**海外官方 `RETAIL` 固件对照（基于 2026-12-01 `roadstr` Android 17 `A171WRH.35-10` 实机扫描）**：
+- 跨区刷入海外官方 `RETAIL` 后，上述国行 `RegService`、`PrcDeviceShieldEngine`、`PrcSecurityCenter`、`Zui*` 与 `Lenovo*` 套件均不再存在于系统中。
+- 社区常预警的海外零售版静默推装/DMA 广告组件（`com.aura.oobe.motorola`、`com.aura.oobe.vodafone`、`com.orange.aura.oobe`、`com.ironsource.appcloud.oobe.hutchison`、`com.glance.lockscreenM`、`com.inmobi.weather`、`com.taboola.mip`、`com.motorola.smartfeed`、`com.amazon.appmanager`、`com.facebook.appmanager`、`com.facebook.services`、`com.facebook.system`）在该实机刷入后的默认状态下**全部为 `DISABLED`（未激活）**；若在其他地区渠道或运营商版本检出为启用状态，可再按需单包 `pm disable-user --user 0`。默认启用的第三方预装仅见 `com.facebook.katana` 等常规应用，可直接卸载。
+
+公开清理脚本往往覆盖海外 Moto，不能把它们的成功/警告直接搬到中国版 MYUI 8；跨区刷机亦须严格核对硬件代号（例如 2025 款 `portov` 与 2021 款 `nio` 不可混用）。UAD 对 CCC 的一般化 MDM 描述也不足以证明特定国行机的实际远控行为。[数据库](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation/blob/31e3dea4546c9b05eb975474d30ea7c88fd0b930/resources/assets/uad_lists.json)
 
 ### 魅族、中兴、努比亚、红魔等
 

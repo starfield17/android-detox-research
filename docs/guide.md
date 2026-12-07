@@ -143,11 +143,30 @@ adb shell pm default-state --user 0 com.miui.guardprovider/com.miui.guardprovide
 
 ### 换开源系统（LineageOS / 类原生）、刷国际版与 Root 路线
 
-1. **终极方案：解锁 Bootloader 刷入 LineageOS 等开源系统（或官方 Global 固件）**：
+1. **终极方案：解锁 Bootloader 刷入 LineageOS 等开源系统（或官方 Global / `RETAIL` 固件）**：
    - 在原厂国行 ROM 上逐包“脱毒”本质上是受限于固件封闭性的止损手段；只要设备支持解锁 Bootloader 且有成熟设备树（Device Tree），直接刷入 **LineageOS**、CalyxOS、crDroid 等开源 AOSP 系统，即可一次性连根拔除所有厂商特权反诈、云控与运营商 DM 框架。
-   - **存量主力机的数据迁移铁律（新机先刷系统、再迁数据）**：由于解锁 Bootloader 与跨 ROM 刷机必然触发硬件级格式化 `/data`（销毁 FBE 密钥），对于已经承载大量高价值状态的存量主力机（如本机唯一 Passkey、Telegram 唯一登录会话、去中心化钱包助记词/私钥、各类 2FA 令牌与端到端加密聊天库），**不建议在无备机状态下直接原地洗机**。工程上最稳妥的路径是：**当前主力机先原地深度减毒止损；待购入下一台明确支持解锁的设备时，在新机空机状态下第一时间刷好 LineageOS / GrapheneOS，再将旧机的重要会话、Passkey 与密钥点对点平滑迁移过去**（或至少通过 PC 安卓虚拟化/备用机提前 24 小时完成会话接力与离线助记词/二维码导出）。
-   - **机型可行性分化**：一加、部分高通版小米/Redmi 与摩托罗拉历来是类原生生态最活跃的阵营；而华为/荣耀、vivo/iQOO 已关闭解锁，小米 HyperOS 大幅提高解锁门槛，联发科天玑机型（如 realme Neo7）则普遍缺乏稳定的第三方开源 ROM 树。对有同款海外硬件的机型（如部分 Moto / 一加），在核对分区表、基带与防回滚（Anti-Rollback）后刷入官方 Global/ROW 国际版固件，也是摆脱国行特供组件的捷径。
-2. **原厂 ROM + Root / Systemless 遮蔽**：
+   - **存量主力机的数据迁移铁律（新机先刷系统、再迁数据）**：由于解锁 Bootloader 与跨 ROM 刷机必然触发硬件级格式化 `/data`（销毁 FBE 密钥），对于已经承载大量高价值状态的存量主力机（如本机唯一 Passkey、Telegram 唯一登录会话、去中心化钱包助记词/私钥、各类 2FA 令牌与端到端加密聊天库），**不建议在无备机状态下直接原地洗机**。工程上最稳妥的路径是：**当前主力机先原地深度减毒止损；待购入下一台明确支持解锁的设备时，在新机空机状态下第一时间刷好目标海外/开源系统，再将旧机的重要会话、Passkey 与密钥点对点平滑迁移过去**。本仓库的两台 Moto 设备已在 2026-12-01 与 2026-12-02 完整跑通这一闭环（见[实机记录](devices.md)）。
+   - **机型可行性分化**：一加、部分高通版小米/Redmi 与摩托罗拉历来是解锁与海外包生态相对友好的阵营；而华为/荣耀、vivo/iQOO 已关闭解锁，小米 HyperOS 大幅提高解锁门槛，联发科天玑机型（如 realme Neo7）与部分冷门中端新平台（如高通骁龙 7s Gen 2 的 `portov`）则缺乏稳定的第三方开源 ROM 树。对有同款海外硬件的机型（如部分 Moto / 一加），在核对硬件代号、分区表、基带与防回滚（Anti-Rollback）后刷入官方 Global/`RETAIL` 国际版固件，是摆脱国行特供组件的务实捷径。
+2. **国行 Moto 跨刷海外官方 `RETAIL` 固件排坑与硬红线（基于 `roadstr` / `portov` 实测）**：
+   - **严防同名机型与硬件代号混淆**：厂商可能跨年复用机型营销名。例如 2025 款国行 `moto g100` 实际硬件代号为 `portov`（`XT2533-4`，骁龙 7s Gen 2，海外对应 `G67 Power 5G` / `G36 5G`），与 2021 款骁龙 870 的 `nio` **完全不是同一硬件**，切勿混刷固件或 Recovery；`moto X70 Air`（`XT2601-1` / `roadstr`，骁龙 7 Gen 4，海外对应 `Edge 70`）亦不可与 `X70 Air Pro` 混淆。刷机前必须用 `fastboot getvar all` 核对 `product`、`sku` 与基带版本并本地存档。
+   - **五条防砖硬红线**：
+     1. **跨区后严禁回锁 Bootloader**：国行硬件跨刷海外官方 `RETAIL` 包后必须永久保持 BL 解锁，切勿执行 `fastboot oem lock`（区域/CID 校验不匹配极易变砖）；脚本生成后须人工复核确认 **0 条回锁指令**。
+     2. **未迁完数据前绝不解锁 BL**：Motorola 执行 `fastboot oem unlock <KEY>` 会强制硬件格式化 `/data` 且不可逆；官网申请的 20 位解锁码绑定设备硬件串、不会过期，可提前领好但留到清机/迁移后再执行。
+     3. **严守防回滚（ARB）底线**：新机拆箱后在决定跨刷前不要随意触发国行 OTA 抬高版本；若目标设备已在较高 Android 大版本（例如 `portov` 已在 Android 16，而镜像站国行底包仅存 Android 15），**严禁降刷旧大版本**，应同代平刷或升代跨刷。
+     4. **跨区必用 `flashfile.xml`，勿用 `servicefile.xml`**：跨区刷机必须走含 `erase userdata` 的完整清单；Linux 下建议将 `flashfile.xml` 解析为 `set -e` 的逐行 `fastboot` 脚本，先完成压缩包 `unzip -t` 与清单内全部镜像的 MD5/SHA-1 校验再写入，并在脚本开头强制检查：仅连接单台目标设备、固定 `-s <SERIAL>`、`product` 兼容 `codename` 与 `codename_*` 前缀（防国行设备返回 `*_cn` 导致误拦）。
+     5. **多机插线物理隔离**：刷机时直接物理拔掉其余 Android 设备，避免 `fastboot` 误刷。
+   - **四个现场实操细节**：
+     1. **低温与电量保护**：冬季运输或刚拆封设备电池内阻高、带载压降明显（`getvar battery-voltage` 偏低），在写入二十余块 `super.img_sparsechunk.*` 前建议先回温并快充至 55%–60% 以上。
+     2. **OEM 解锁等待与屏幕物理确认**：部分新机开机后开发者选项中的“OEM 解锁”呈灰显时，需保持联网待其亮起（勿反复恢复出厂清零计时）；执行 `fastboot oem unlock <KEY>` 后，新机型通常会在手机屏幕弹出物理确认菜单（约 30 秒超时，超时返回 `FAILED (remote: '')`），需及时按音量键选择并用电源键确认。
+     3. **旧机洗机前解除 FRP 锁**：先移除设备内所有 Google / 联想账号、关闭“查找我的设备”、取消锁屏密码（或走系统设置内的正式恢复出厂设置），进 Fastboot 复核 `frp-state: no protection (0)` 再刷机，防止跨区开机后卡在无梯子环境打不开的 Google 激活验证页。
+     4. **国内网络环境的首次开机向导**：刷完海外包首次开机时，先选离线跳过 Wi-Fi 与 Google 登录直接进入桌面，打开 USB 调试并用 ADB 侧载代理客户端导通网络后，再登录 Google 账号与 Play 商店（避免直连卡死在“正在检查更新”）。
+   - **场景分岔警告（不适合国内主流支付日用机）**：跨区海外包 + 长期解锁 BL 会带来开机约 5 秒解锁警告屏、部分国内银行/医保/支付 App 生物识别与风控受限（且 Google Wallet 线下 NFC 闪付不可用），以及无代理环境下 GMS 后台持续重连耗电。**该路线适合海外核心机或专走代理的专用机；若设备面向国内日常高频支付/家人国内日用，更建议保留未解锁国行固件并做原厂减毒。**
+3. **「新机先刷系统、后迁数据」通用分级迁移 Checklist（脱敏参考）**：
+   - **Tier 0（硬件/本机绑定凭据，不可依赖云恢复）**：逐项确认自托管加密钱包助记词、各类 2FA（特别注意 **企业/工作/学校账号的认证器与 Passkey 往往不会自动云恢复**，须在新机逐一新增绑定并实测出码/推送）、游戏/平台令牌恢复码（防误删触发数日交易冷却）。
+   - **Tier 1（无云端或需旧机在线接力的端到端加密通讯）**：纯本地加密或去中心化通讯（如 Signal 须走同 Wi-Fi 设备直传或加密本地备份短语；Session / Keet 须提前核对助记词/恢复密码）；依赖旧机收 App 内验证码的服务（如 Telegram）须在旧机仍联网在线时完成新机登录接力。
+   - **Tier 2（侧载 APK、本地词库与外部数据目录）**：从旧机批量只读提取非 Play 商店 APK 时，注意过滤掉旧机原厂厂商系统包（如国行 `com.motorola.*`），避免装入海外系统冲突；**在 Android 17 等新版本上，需要还原 `/sdcard/Android/data/<pkg>` 的 Play 商店应用，建议先从 Play 商店装好对应 App 再推送外部数据目录**，避免提前建目录引发 UID/权限归属不匹配。
+   - **双机并行留观期**：切勿迁移当天立刻双清旧机。先将旧机切飞行模式静置留观 **3–7 天**，确认新机上所有高敏登录、2FA 推送与核心业务均至少真实触发过一次后，再对旧机执行退账号、解 FRP 与洗机处置。
+4. **原厂 ROM + Root / Systemless 遮蔽**：
    - 若已解锁 BL 但因相机算法、VoLTE 或本地功能暂留原厂系统，Root 可让受保护的 `pm` 操作（如 vivo 的 `com.vivo.devicereg`）以 UID 0 执行，或配合 AFWall+（iptables/nftables）与 LSPosed 模块（如 RegBlocker）做精准拦截。
    - 优先使用用户级状态处理或按实机路径设计的 systemless 遮蔽模块；不直接 remount 分区批量 `rm` 系统 APK，以免破坏 AVB 校验与 OTA 增量条件。
 
@@ -211,14 +230,13 @@ adb shell logcat -b crash -d -t 200 > crash-after-private.txt
 
 ## 下一阶段候选 TODO
 
-2026-11-20 修订。两台实机采用**「双机物理隔离」**架构：**moto g100 国行（无 SIM 卡）**作为海外核心与高敏资产主力机（因存量 Passkey、Telegram 唯一会话与密钥迁移成本高，当前不原地洗机，优先在原厂类原生 MYUI 8 上做彻底排雷；刷开源 ROM 留待后续购入新可解锁设备时“先刷机、后迁移”）；**realme Neo7** 专门运行国内软件（重点深度清理反诈、遥测、广告与冗余功能包）。具体推进顺序如下：
+2026-12-08 修订。截至 2026-12-02，海外核心线与旧机处置已通过**双 Moto 跨刷海外官方 `RETAIL` 固件**完整闭环（**moto X70 Air** 接棒为海外核心无卡主力机，**moto g100 (2025)** 完成迁出后亦切至海外 `RETAIL` 专用机）；当前原厂国行减毒维护重点收口至 **realme Neo7（国内日常软件专用机）**。具体进展与后续计划如下：
 
-### P0：moto g100（海外核心无卡主力机）全量隐藏威胁排雷与清零
+### P0：双 Moto 跨区刷入海外官方 `RETAIL` 闭环（✅ 2026-12-02 已收官）
 
-- [x] **第一批直接停用（2026-11-20 已完成 26 项 `pm disable-user --user 0`，全部变为 `enabled=3`，0 新增崩溃）**：
-  - 已停用：`com.lenovo.leos.cloud.sync`、`com.zui.antitheft`、`com.motorola.cn.searchintelligence`、`com.motorola.cn.contentassistant`、`com.lenovo.levoice_agent`、`com.lenovo.xiaotian.trigger`、`com.lenovo.lsf`、`com.motorola.aiservices`、`com.motorola.appforecast`、`com.motorola.cn.pkbservice`、`com.motorola.cn.smartservice`、`com.motorola.cn.smartplugins`、`com.motorola.cn.smartscene`、`com.motorola.cn.trip`、`com.motorola.myscreen`、`com.motorola.cn.calendar`、`com.motorola.wallpaper.cn`、`com.motorola.wallpaperphotoshuffle`、`com.zui.sdac`、`com.zui.deviceidservice`、`com.motorola.motocare`、`com.motorola.help.extlog`、`com.motorola.prcaisafety`、`com.ted.number`、`com.google.android.federatedcompute`、`com.google.android.adservices.api`（其中 `antitheft`、`levoice_agent`、`sdac` 为 persistent 进程，待下次正常重启后复查彻底退出）。
-- [x] **第二批耦合 Checkin / 安全组件的 AppOps 剥权（2026-11-20 已完成 7 项）**：
-  - 已对 `com.motorola.ccc.devicemanagement`（UID `10245`）、`com.motorola.deviceguard`（UID `10279`）、`com.motorola.coresettingsext`（UID `10250`）、`com.motorola.msimsettings`（UID `10256`）、`com.motorola.bach.modemstats`（UID `10255`）、`com.motorola.wifi.motowifimetrics`（UID `10267`）、`com.motorola.cn.deskclock`（UID `10343`）将 `RUN_IN_BACKGROUND`、`RUN_ANY_IN_BACKGROUND` 及支持包的 `GET_USAGE_STATS` 置为 `ignore`。
+- [x] **历史止损阶段（2026-11-20，moto g100 国行 MYUI 8）**：在未洗机前提下完成 26 项国行/ZUI/联想常驻遥测包 `pm disable-user --user 0` 与 7 项耦合 Checkin/安全包 AppOps 剥权（明细保留在[实机记录](devices.md)，供仍停留在国行 MYUI 8 的同机型参考）。
+- [x] **新机先刷后迁闭环（2026-12-01，moto X70 Air `XT2601-1` / `roadstr`）**：空机状态下官方解锁 BL（不回锁），54/54 步刷入海外官方 Android 17 `ROADSTR_RETAIL_17_A171WRH.35-10`；实测海外 12 个常见推广/DMA 存根出厂均为 `DISABLED`；完成旧机核心凭据、侧载包与本地数据平滑迁入。
+- [x] **旧机留观后转型收官（2026-12-02，moto g100 (2025) `XT2533-4` / `portov`）**：确认所有高敏凭据在新机可用并清空账号/FRP 后，官方解锁 BL（不回锁），49/49 步刷入海外官方 Android 16 `PORTOV_RETAIL_16_W1VTS36H.22-20-3-2-4`（基带同源、38/38 镜像校验通过）。
 
 ### P0：realme Neo7（国内软件专用机）深度卸载/停用与反诈开关清零
 
@@ -227,25 +245,25 @@ adb shell logcat -b crash -d -t 200 > crash-after-private.txt
   - 已停用 `com.oplus.framework.network.drs` 等 33 个包（完整列表见[实机记录](devices.md)）。
   - 针对 ColorOS 17 同时拦截 `disable-user`（回读保持 `default`）与免 Root `uninstall --user 0`（返回 `Failure [only root can delete system app for a particular user]`）的 9 个受保护包（`opos.ads`、`olc`、`assistantscreen`、`quicksearchbox`、`pictorial`、`instant.platform`、`browser`、`gleanerservice`、`pantanal.ums`），已连同 11 个核心耦合包一并完成 `RUN_IN_BACKGROUND` / `RUN_ANY_IN_BACKGROUND` / `GET_USAGE_STATS` 剥权（`ignore`）与 `force-stop`，其中 `opos.ads`、`quicksearchbox`、`pictorial`、`instant.platform`、`browser`、`gleanerservice` 进程已彻底清零。
 
-### P1：复合核心包的「AppOps 持久化剥权 + 现有 Hiddify (Sing-box) 按独立 UID/域名阻断」
+### P1：Neo7（及仍留守国行 MYUI 8 机型）的「AppOps 持久化剥权 + Sing-box 按独立 UID/域名阻断」
 
 由于现代国行组件外连几乎全部走标准 HTTPS/QUIC（443 端口），且免 Root 下的 App Manager eBPF 防火墙存在**重启即清空、开机 `BOOT_COMPLETED` 阶段完全裸奔**的缺陷，同时另装 VPN 防火墙（Rethink/NetGuard）会与现有的 **Hiddify** 争夺唯一的 `VpnService` 槽位，联网隔离直接采用**「原生控制 + 复用 Hiddify (Sing-box)」**组合：
 
-- [ ] **对不可整包停用的复合包实施 `cmd appops` 与运行时权限剥夺（重启持久保留）。** 针对 Neo7 的 `com.coloros.phonemanager`、`com.oplus.safecenter`、`com.coloros.securityguard` 与 Moto 的 `com.motorola.deviceguard`、`com.motorola.ccc.devicemanagement`，通过 ADB 将 `GET_USAGE_STATS`、`RUN_IN_BACKGROUND`、`RUN_ANY_IN_BACKGROUND`、`WAKE_LOCK`、`ACCESS_FINE_LOCATION` 等置为 `ignore`。
-- [ ] **直接复用 Hiddify（Sing-box 核心）按 `package_name`（独立 UID）与域名执行 `reject` 阻断。** 利用本文已建立的独立 UID 矩阵，在 Sing-box 路由规则中将以下高危独立 UID 包及其遥测域名直接指向 `block/reject`（确保它们未被排除在 VPN 分流列表外）：
-  - **Neo7**：`com.oplus.appdetail`（`UID 10105`，保留本地安装收尾 UI 的同时切断安装云检）、`com.coloros.phonemanager`（`UID 10128`，切断安天/病毒云查杀与 NearX 埋点外连）、`com.ted.number`（`UID 10115`，切断 `nationalantifraud.parse.ParseJobService` 外连）、`com.oplus.cota`（`UID 10097`）、`com.oplus.romupdate`（`UID 10186`）、`com.heytap.htms`（`UID 10171`）、`com.heytap.openid`（`UID 10116`）。
-  - **Moto**：`com.motorola.deviceguard`（`UID 10279`，保留 `PackageInstaller` 本地查询 `IllegalAppProvider` 的同时切断策略同步与推送）、`com.motorola.ccc.devicemanagement`（`UID 10245`，保留 `SystemServerBindService` 本地绑定的同时切断 `CheckinService` 外连）、`com.motorola.bach.modemstats`（`UID 10255`，切断 `NRCheckinService`）。
-- [ ] **叠加系统自带联网控制与 Private DNS（加密 DNS 过滤）。** 对未被系统白名单豁免的独立 UID 包，同时在系统应用详情中关闭 WLAN 与移动数据权限，并配置支持自定义规则的加密 DNS（如 NextDNS / AdGuard DNS），填补开机阶段 Hiddify 启动前的联网空窗。
+- [x] **对不可整包停用的复合包实施 `cmd appops` 后台与统计剥夺（2026-11-20 已完成基础项）**：Neo7 共 20 个包、Moto 国行旧状态共 7 个包已完成 `RUN_IN_BACKGROUND` / `RUN_ANY_IN_BACKGROUND` / `GET_USAGE_STATS` 置 `ignore`；后续按需补充 `WAKE_LOCK`、`ACCESS_FINE_LOCATION` 等细粒度项。
+- [ ] **在代理核心（如 Sing-box）按 `package_name`（独立 UID）与域名执行 `reject` 阻断。** 利用本文已建立的独立 UID 矩阵，将高危独立 UID 包及其遥测域名直接指向 `block/reject`（确保它们未被排除在 VPN 分流列表外）：
+  - **Neo7（当前待配）**：`com.oplus.appdetail`（`UID 10105`，保留本地安装收尾 UI 的同时切断安装云检）、`com.coloros.phonemanager`（`UID 10128`，切断安天/病毒云查杀与 NearX 埋点外连）、`com.ted.number`（`UID 10115`，切断 `nationalantifraud.parse.ParseJobService` 外连）、`com.oplus.cota`（`UID 10097`）、`com.oplus.romupdate`（`UID 10186`）、`com.heytap.htms`（`UID 10171`）、`com.heytap.openid`（`UID 10116`）。
+  - **Moto 国行 MYUI 8（供仍留守国行固件的同机型参考）**：`com.motorola.deviceguard`（`UID 10279`）、`com.motorola.ccc.devicemanagement`（`UID 10245`）、`com.motorola.bach.modemstats`（`UID 10255`）。
+- [ ] **叠加系统自带联网控制与 Private DNS（加密 DNS 过滤）。** 对未被系统白名单豁免的独立 UID 包，同时在系统应用详情中关闭 WLAN 与移动数据权限，并配置支持自定义规则的加密 DNS（如 NextDNS / AdGuard DNS），填补开机阶段代理启动前的联网空窗。
 
 ### P1：高隐私权重用户入口的「开源替换 + 原厂包停用」与侧载绕过
 
 仅针对本身握有高敏感输入数据或承担前端拦截的原厂应用做替换（替换后必须同步 `pm disable-user` 或断网原厂包；不折腾收益极低且易破坏双卡 VoLTE 的系统拨号器替换）：
 
-- [ ] **输入法替换（最高优先级）**：安装开源离线的 **Fcitx5 for Android（小企鹅输入法）** 或 **Trime（同文）**，设为默认输入法并确认密码框安全键盘兼容后，停用或彻底断网原厂定制版搜狗/百度输入法。[Fcitx5 for Android](https://github.com/fcitx5-android/fcitx5-android)、[Trime](https://github.com/osfans/trime)
-- [ ] **浏览器与全局搜索替换**：以 Firefox / Cromite 设为默认浏览器后，通过 `pm disable-user` 停用内嵌网址反诈拦截与广告推荐的 `com.heytap.browser`、`com.heytap.quicksearchbox` 及 Moto 的 `com.zui.browser`。
-- [ ] **侧载安装通道绕过（`InstallerX Revived` + Shizuku）**：利用 Shizuku 授权 InstallerX 直接向系统提交底层 `PackageInstaller.Session`，绕开 ColorOS 点击 APK 时调起 `OppoPackageInstaller` → `KeKeAppDetail` 的风险拦截页与账号验证弹窗。[InstallerX Revived 说明](https://github.com/wxxsfxyzm/InstallerX-Revived/blob/main/docs/README_CN.md)
+- [x] **离线开源输入法落地**：海外主力机已采用开源离线输入法 **Trime（同文）**；Neo7 等国行设备同样建议设为默认并停用/断网原厂定制输入法。[Fcitx5 for Android](https://github.com/fcitx5-android/fcitx5-android)、[Trime](https://github.com/osfans/trime)
+- [ ] **Neo7 浏览器与全局搜索替换**：以 Firefox / Cromite 设为默认浏览器，并继续通过系统联网控制与 AppOps 限制受保护的 `com.heytap.browser`、`com.heytap.quicksearchbox`。
+- [ ] **Neo7 侧载安装通道绕过（`InstallerX Revived` + Shizuku）**：利用 Shizuku 授权 InstallerX 直接向系统提交底层 `PackageInstaller.Session`，绕开 ColorOS 点击 APK 时调起 `OppoPackageInstaller` → `KeKeAppDetail` 的风险拦截页与账号验证弹窗。[InstallerX Revived 说明](https://github.com/wxxsfxyzm/InstallerX-Revived/blob/main/docs/README_CN.md)
 
 ### P2：按需抓包补全域名表与国内商业 App 沙箱隔离
 
-- [ ] **按需抓包提取残余未知域名。** 仅在需要将特定组件的残余外连域名补充进 Sing-box / NextDNS 黑名单时，临时启用 PCAPdroid 采样目标 UID 的 DNS 与 SNI/IP，采样完毕即恢复 Hiddify 常驻。[PCAPdroid 说明](https://emanuele-f.github.io/PCAPdroid/quick_start.html)
+- [ ] **按需抓包提取残余未知域名。** 仅在需要将特定组件的残余外连域名补充进 Sing-box / NextDNS 黑名单时，临时启用 PCAPdroid 采样目标 UID 的 DNS 与 SNI/IP，采样完毕即恢复常驻代理。[PCAPdroid 说明](https://emanuele-f.github.io/PCAPdroid/quick_start.html)
 - [ ] **国内商业 App 的工作资料夹（Shelter）隔离与同步脱毒。** 若使用 Shelter 建立工作资料夹（User 10）关押国内商业 App（防止跨应用读取文件与完整包列表），必须在建好资料夹后立即对该用户空间执行一套 `--user 10` 的系统遥测组件清理脚本，防止厂商组件在新用户空间复活。[Shelter 说明](https://github.com/PeterCxy/Shelter/blob/master/README.md)

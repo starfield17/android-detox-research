@@ -29,6 +29,9 @@ signals = {
     "MAC-like identifier": r"\b(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}\b",
     "credential-like value": r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b",
     "literal ADB target": r"\badb\s+-s\s+(?!SERIAL\b|SERIAL_NUMBER\b)[A-Za-z0-9]{8,}\b",
+    "literal fastboot target": r"\bfastboot\s+-s\s+(?!SERIAL\b|SERIAL_NUMBER\b)[A-Za-z0-9]{8,}\b",
+    "Moto unlock data blob": r"\b[0-9A-Fa-f]{12,}#[0-9A-Fa-f]{20,}#[0-9A-Fa-f]{20,}#[0-9A-Fa-f]{20,}\b",
+    "Moto unlock command key": r"\boem\s+unlock\s+(?!KEY\b|UNLOCK_KEY\b)[A-Z0-9]{16,}\b",
     # N2 ← D1: the documents stand on their own rather than referring to a local run.
     "old or private artifact dependency": r"web-original\.md|deep-research-report\.md|device_ops\.py|device-changes\.jsonl|final-device-state\.json|private-snapshot-",
     "unresolved export citation": r"|\bturn\d+(?:search|view|file)\d+\b",

@@ -3,7 +3,7 @@
 - 入口与阅读顺序：`README.md`。
 - 通用操作、恢复和更新复查：`docs/guide.md`。
 - 跨品牌与品牌组件：`docs/components.md`。
-- 两台手机的历史/本轮脱敏结果：`docs/devices.md`。
+- 实机历史与各轮脱敏结果（含双 Moto 跨刷海外官方包实录）：`docs/devices.md`。
 - 外部来源与验证边界：`docs/sources.md`。
 - 范围与交付条件：`SPEC.md`。
 - 出版检查：`python3 tools/check_publication.py`；CI 执行相同命令。
